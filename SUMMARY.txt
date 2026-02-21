@@ -1,0 +1,209 @@
+╔════════════════════════════════════════════════════════════════════════════╗
+║                  🚀 ESP32 IMU LOGGER — REACT NATIVE iOS                     ║
+║                        PROJEKTÜBERSICHT & STATUS                            ║
+╚════════════════════════════════════════════════════════════════════════════╝
+
+✅ FERTIGGESTELLT (3. Januar 2026)
+─────────────────────────────────────────────────────────────────────────────
+
+📦 DEPENDENCIES INSTALLIERT:
+  ✓ react-native-ble-plx (Bluetooth Low Energy)
+  ✓ react-native-fs (Dateisystem)
+  ✓ buffer (Base64 Enkodierung)
+  ✓ TypeScript (volle Typsicherheit)
+
+🔧 CORE MODULES ERSTELLT:
+  ✓ src/ble.ts         - BLE Manager & Daten-Dekodierung
+  ✓ src/connect.ts     - Device-Scan & Connection Management
+  ✓ src/csv.ts         - CSV-Datei Logging & Export
+
+🎨 UI IMPLEMENTIERT:
+  ✓ App.tsx            - React Native Komponente
+    - Scan & Connect Buttons
+    - Label-Eingabefeld
+    - Start/Stop Logging
+    - Live-Daten ScrollView (20 letzte Zeilen)
+    - Status-Indikatoren (ARM/FOOT Connected)
+    - CSV-Anzeige, CSV-Löschen, Disconnect
+
+📱 iOS KONFIGURIERT:
+  ✓ Info.plist         - Bluetooth & Location Permissions
+  ✓ CocoaPods ready    - Zum Installieren
+
+📖 DOKUMENTATION:
+  ✓ README.md          - Projekt-Übersicht
+  ✓ QUICKSTART.md      - 5-Minuten Setup (für Anfänger!)
+  ✓ INSTALL_GUIDE.md   - Detaillierter Xcode Setup
+  ✓ BUILD_GUIDE.md     - Build & Simulator/Device
+  ✓ IPAD_GUIDE.md      - App aufs iPad laden + Export
+  ✓ ARCHITECTURE.md    - Technische Deep-Dive
+
+─────────────────────────────────────────────────────────────────────────────
+
+⚠️  NÄCHSTER SCHRITT (KRITISCH!)
+─────────────────────────────────────────────────────────────────────────────
+
+1. XCODE INSTALLIEREN (Mac App Store)
+   → https://apps.apple.com/de/app/xcode/id497799835
+   → Dauert 30-60 Minuten, ~15 GB Download
+   → Nach Installation: Xcode 1x öffnen und alle Prompts bestätigen
+
+2. NACH XCODE: CocoaPods installieren
+  (Empfohlen: über Bundler, damit Versionen aus Gemfile.lock genutzt werden)
+  $ bundle install
+  $ cd ios && bundle exec pod install && cd ..
+
+3. APP STARTEN
+   Terminal 1:  npm start
+  Terminal 2:  npm run ios
+
+4. iOS SIMULATOR ODER ECHO IPhone sollte sich öffnen mit der App!
+
+─────────────────────────────────────────────────────────────────────────────
+
+📊 DATENFORMAT
+─────────────────────────────────────────────────────────────────────────────
+
+Eingehende Daten (von 2× ESP32):
+  - Quaternion: qw, qx, qy, qz (Rotation)
+  - Acceleration: ax, ay, az (m/s²)
+  - Gyroscope: gx, gy, gz (°/s)
+
+CSV Struktur (pro Session eine Datei `imu_*.csv`):
+  timestamp,band,millis,qw,qx,qy,qz,ax,ay,az,gx,gy,gz,sysCal,gyroCal,accelCal,magCal,label
+  2026-02-21T12:34:56.789Z,ARM,1951,0.27,-0.18,0.95,0.01,-0.5,...,3,3,3,2,walking_01
+  2026-02-21T12:34:56.829Z,FOOT,1952,0.26,-0.19,0.94,0.02,-0.51,...,3,3,3,2,walking_01
+
+─────────────────────────────────────────────────────────────────────────────
+
+🔌 ESP32 ANFORDERUNGEN
+─────────────────────────────────────────────────────────────────────────────
+
+Device-Namen (NOTWENDIG):
+  ✓ ESP32 #1: "ESP32_ARM"
+  ✓ ESP32 #2: "ESP32_FOOT"
+
+BLE Characteristic:
+  ✓ UUID mit "6666" ist hilfreich, aber nicht zwingend (App wählt heuristisch notifiable Characteristic)
+  ✓ Daten-Format: Base64-codierter CSV-String
+  ✓ Update-Rate: ~25 Hz (stabil)
+
+Beispiel:
+  "IMU,1951,0.27,-0.18,0.95,0.01,-0.5,0.1,9.8,0.02,-0.01,0.03"
+  └─ Base64 enkodieren und via BLE Notify senden
+
+─────────────────────────────────────────────────────────────────────────────
+
+📁 PROJEKTSTRUKTUR
+─────────────────────────────────────────────────────────────────────────────
+
+ESP32_IMU_App/
+├── src/
+│   ├── ble.ts           (BLE Manager, 120 Lines)
+│   ├── connect.ts       (Device Connect, 160 Lines)
+│   └── csv.ts           (File System, 130 Lines)
+├── ios/                 (iOS native setup + CocoaPods)
+├── App.tsx              (UI & State, 290 Lines)
+├── package.json         (Dependencies)
+├── tsconfig.json        (TypeScript Config)
+├── README.md            (Project Übersicht)
+├── QUICKSTART.md        (5 Min Setup)
+├── INSTALL_GUIDE.md     (Xcode Setup)
+├── BUILD_GUIDE.md       (Build Anleitung)
+└── ARCHITECTURE.md      (Technische Details)
+
+─────────────────────────────────────────────────────────────────────────────
+
+🎯 APP-WORKFLOW
+─────────────────────────────────────────────────────────────────────────────
+
+1. User tippt Label (z.B. "walking_01")
+2. Drückt "Verbinden"
+   → App sucht nach ESP32_ARM & ESP32_FOOT
+   → Status-Indikatoren zeigen ✅ wenn verbunden
+3. Drückt "Starte Logging"
+   → Live-Daten erscheinen in ScrollView
+   → CSV wird im Hintergrund geschrieben
+4. Führt Aktivität durch (gehen, springen, etc.)
+5. Drückt "CSV anzeigen"
+   → Sieht alle erfassten Daten
+6. Optional: "CSV löschen" zum Neustart
+
+─────────────────────────────────────────────────────────────────────────────
+
+⚡ SCHNELLE BEFEHLE
+─────────────────────────────────────────────────────────────────────────────
+
+# Simulator starten
+npm start
+npx react-native run-ios --simulator="iPhone 15"
+
+# Logs anschauen
+npx react-native log-ios
+
+# Simulator zurücksetzen
+xcrun simctl erase all
+
+# Mit echtem iPhone (wenn Xcode setup)
+npx react-native run-ios --device
+
+─────────────────────────────────────────────────────────────────────────────
+
+🔐 BERECHTIGUNGEN (automatisch)
+─────────────────────────────────────────────────────────────────────────────
+
+Die App fordert automatisch an:
+  ✓ Bluetooth Peripheral Usage (Sensor-Verbindung)
+  ✓ Bluetooth Always & When In Use (Hintergrund)
+  ✓ Location When In Use (Apple Policy für BLE-Scan)
+
+Einfach "Allow" drücken wenn Prompts erscheinen.
+
+─────────────────────────────────────────────────────────────────────────────
+
+📖 DOKUMENTATION (WICHTIG!)
+─────────────────────────────────────────────────────────────────────────────
+
+Start hier:
+  1. QUICKSTART.md      ← Anfänger? Hier starten!
+  2. INSTALL_GUIDE.md   ← Xcode Setup-Probleme?
+  3. BUILD_GUIDE.md     ← Build & Testing
+  4. ARCHITECTURE.md    ← Technische Details
+  5. README.md          ← Projekt-Infos
+
+─────────────────────────────────────────────────────────────────────────────
+
+✨ STATUS ZUSAMMENFASSUNG
+─────────────────────────────────────────────────────────────────────────────
+
+FERTIG:
+  ✅ Alle Quellcode Module (TS + React)
+  ✅ BLE Scan & Connect Logik
+  ✅ CSV Logging & File System
+  ✅ UI mit allen Features
+  ✅ iOS Permissions
+  ✅ Vollständige Dokumentation
+
+BENÖTIGT:
+  ⏳ Xcode Installation (dein nächster Schritt!)
+  ⏳ CocoaPods Konfiguration (danach)
+  ⏳ Simulator oder iPhone Testgerät
+
+DANN GEHT ES LOS! 🚀
+
+─────────────────────────────────────────────────────────────────────────────
+
+Dauer für dich:
+  • Xcode Download & Installation:  30-60 Minuten
+  • CocoaPods Setup:                 5 Minuten
+  • Erste Build & Run:               5 Minuten
+  • TOTAL:                          40-70 Minuten
+
+─────────────────────────────────────────────────────────────────────────────
+
+Fragen oder Probleme?
+  → QUICKSTART.md lesen
+  → INSTALL_GUIDE.md prüfen
+  → npx react-native log-ios für Fehler
+
+Viel Erfolg! 🎯
